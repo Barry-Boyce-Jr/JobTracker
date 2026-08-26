@@ -12,6 +12,25 @@ external services, no account required. All data stays on your machine.
 - Statuses: Saved, Applied, Interview, Offer, Rejected, Withdrawn
 - Filter by status and search by company/role
 - Add, edit, and delete entries from a table view
+- Days Since Applied and Days Since Last Follow-Up are calculated
+  automatically and shown as columns — nothing to type in for either.
+  Setting a job's status to **Rejected** pauses both counters at
+  whatever they read at that moment; changing the status away from
+  Rejected clears the pause and both go back to showing the real
+  elapsed time since the actual dates (not a resumed count)
+- Generate a follow-up email for the selected job in one click — fills
+  in the role and (once it's been 7+ days since applying) the date
+  applied automatically; prompts for a hiring manager's name and falls
+  back to addressing the company if left blank. Generating the email is
+  just a draft — it doesn't affect the tracked follow-up count or date
+- Raising the Follow-ups number in the Edit dialog is what actually
+  logs a follow-up: it stamps today's date as the last follow-up date.
+  Lowering it, or leaving it unchanged, never touches that date
+- **Reset Follow-Up Date** clears the last follow-up date for the
+  selected job back to none (the Follow-ups count itself is untouched)
+- **Columns...** lets you show/hide any table column (e.g. hide Link or
+  Days Since Applied if you don't need them). Your choices are saved
+  and remembered the next time you open the app
 
 **CV Changer tab**
 - Write a CV template once, with `{{COMPANY}}` marking where the company
@@ -37,6 +56,7 @@ python main.py
 | `main.py` | Entry point — builds the main window and the two tabs |
 | `db.py` | SQLite schema, connection setup, and shared constants |
 | `job_tab.py` | Job Applications tab: add/edit dialog, table, filters |
+| `followup.py` | Follow-up email generation: builds the email text and its popup window |
 | `cv_tab.py` | CV Changer tab: template list, editor, and generator |
 | `jobs.db` | SQLite database file (created automatically on first run) |
 
