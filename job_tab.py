@@ -275,6 +275,7 @@ class JobsTab(tk.Frame):
         tk.Button(bar, text="Reset Follow-Up Date", width=18, command=self.reset_followup_date).pack(
             side="left", padx=6
         )
+        tk.Button(bar, text="Clear All Jobs", width=14, command=self.clear_all_jobs).pack(side="right")
 
     def refresh(self):
         for item in self.tree.get_children():
@@ -461,6 +462,22 @@ class JobsTab(tk.Frame):
             self.conn.execute("DELETE FROM jobs WHERE id = ?", (job_id,))
             self.conn.commit()
             self.refresh()
+
+    def clear_all_jobs(self):
+        confirmed = messagebox.askyesno(
+            "Clear all data",
+            "Are you sure you want to clear all data in Job Applications? "
+            "This action is NOT reversible.",
+            icon="warning",
+            default="no",
+        )
+        if not confirmed:
+            return
+
+        self.conn.execute("DELETE FROM jobs")
+        self.conn.execute("DELETE FROM sqlite_sequence WHERE name = 'jobs'")
+        self.conn.commit()
+        self.refresh()
 
     def generate_followup_email(self):
         job_id = self.get_selected_id()

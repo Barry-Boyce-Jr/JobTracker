@@ -31,6 +31,8 @@ external services, no account required. All data stays on your machine.
   Lowering it, or leaving it unchanged, never touches that date
 - **Reset Follow-Up Date** clears the last follow-up date for the
   selected job back to none (the Follow-ups count itself is untouched)
+- **Clear All Jobs** deletes every job from the app and the database,
+  after a confirmation prompt. It can't be undone
 - **Columns...** lets you show/hide any table column (e.g. hide Link or
   Days Since Applied if you don't need them). Your choices are saved
   and remembered the next time you open the app
@@ -41,6 +43,8 @@ external services, no account required. All data stays on your machine.
 - Save multiple named templates, and edit, rename, or delete them
 - Generate a company-specific version of a template in one click
 - Copy the result to the clipboard or save it as a `.txt` file
+- **Clear All Templates** deletes every saved template from the app and
+  the database, after a confirmation prompt. It can't be undone
 
 ## Requirements
 

@@ -69,6 +69,7 @@ class CvTab(tk.Frame):
         editor_btns.pack(fill="x", padx=10, pady=(0, 10))
         tk.Button(editor_btns, text="Insert Company Slot", command=self.insert_company_slot).pack(side="left")
         tk.Button(editor_btns, text="Save Template", command=self.save_template).pack(side="left", padx=6)
+        tk.Button(editor_btns, text="Clear All Templates", command=self.clear_all_data).pack(side="right")
 
         ttk.Separator(self, orient="horizontal").pack(fill="x", padx=10, pady=6)
 
@@ -189,6 +190,33 @@ class CvTab(tk.Frame):
             self.current_template_name = None
             self.cv_text.delete("1.0", "end")
             self.populate_template_list()
+
+    def clear_all_data(self):
+        confirmed = messagebox.askyesno(
+            "Clear all data",
+            "Are you sure you want to clear all data in CV Changer? "
+            "This action is NOT reversible.",
+            icon="warning",
+            default="no",
+        )
+        if not confirmed:
+            return
+
+        self.conn.execute("DELETE FROM cv_templates")
+        self.conn.execute("DELETE FROM sqlite_sequence WHERE name = 'cv_templates'")
+        # db.get_connection() re-imports this legacy setting as a "Default"
+        # template whenever cv_templates is empty, so it must go too.
+        self.conn.execute("DELETE FROM settings WHERE key = 'cv_template'")
+        self.conn.commit()
+
+        self.current_template_id = None
+        self.current_template_name = None
+        self.cv_text.delete("1.0", "end")
+        self.cv_company_var.set("")
+        self.cv_preview.configure(state="normal")
+        self.cv_preview.delete("1.0", "end")
+        self.cv_preview.configure(state="disabled")
+        self.populate_template_list()
 
     def insert_company_slot(self):
         self.cv_text.insert(tk.INSERT, COMPANY_SLOT)
