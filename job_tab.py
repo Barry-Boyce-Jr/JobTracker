@@ -10,7 +10,9 @@ the "Reset Follow-Up Date" button clears that date back to none.
 Setting status to Rejected snapshots the two computed day-counters into
 frozen_days_since_applied / frozen_days_since_last_followup so they stop
 advancing; moving off Rejected clears the snapshot so the live, real
-elapsed-time calculation takes back over.
+elapsed-time calculation takes back over. The narrow leftmost column is
+a solid red/green square (real pixels via PhotoImage, not an emoji
+glyph) showing at a glance whether a row is Rejected.
 """
 
 import json
@@ -176,12 +178,26 @@ class JobsTab(tk.Frame):
         }
         self.column_visibility = self._load_column_visibility()
 
+        # Solid-color squares for the rejected/active indicator. Built as real
+        # pixels (not an emoji glyph) so the color always renders regardless
+        # of font/color-emoji support. Each image is wider than the colored
+        # square itself, with transparent padding on both sides — that keeps
+        # a real visual gap from the Company column no matter how the tree
+        # column's own anchor/indent behaves.
+        self.rejected_icon = tk.PhotoImage(width=22, height=12)
+        self.rejected_icon.put("#dc2626", to=(2, 0, 14, 12))
+        self.active_icon = tk.PhotoImage(width=22, height=12)
+        self.active_icon.put("#16a34a", to=(2, 0, 14, 12))
+
         table_frame = tk.Frame(self)
         table_frame.pack(fill="both", expand=True, padx=10, pady=(0, 8))
         table_frame.rowconfigure(0, weight=1)
         table_frame.columnconfigure(0, weight=1)
 
-        self.tree = ttk.Treeview(table_frame, columns=self.columns, show="headings", selectmode="browse")
+        self.tree = ttk.Treeview(table_frame, columns=self.columns, show="tree headings", selectmode="browse")
+        self.tree.heading("#0", text="")
+        self.tree.column("#0", width=34, minwidth=34, stretch=False, anchor="w")
+
         column_widths = {
             "link": 220,
             "follow_ups": 80,
@@ -324,6 +340,7 @@ class JobsTab(tk.Frame):
                 "",
                 "end",
                 iid=str(job_id),
+                image=self.rejected_icon if is_frozen else self.active_icon,
                 values=(
                     company,
                     role,

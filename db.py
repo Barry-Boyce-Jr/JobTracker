@@ -9,6 +9,7 @@ saved UI preferences like column visibility).
 
 import os
 import sqlite3
+from datetime import date
 
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jobs.db")
 STATUSES = ["Saved", "Applied", "Interview", "Offer", "Rejected", "Withdrawn"]
@@ -69,6 +70,30 @@ def get_connection():
         template_count = conn.execute("SELECT COUNT(*) FROM cv_templates").fetchone()[0]
         if template_count == 0:
             conn.execute("INSERT INTO cv_templates (name, content) VALUES (?, ?)", ("Default", legacy[0]))
+
+    # Freeze any job that was already Rejected before the freeze feature
+    # existed — otherwise its counters have no snapshot and show blank.
+    unfrozen_rejected = conn.execute(
+        "SELECT id, date_applied, last_followup_date FROM jobs "
+        "WHERE status = ? AND frozen_days_since_applied IS NULL",
+        (REJECTED_STATUS,),
+    ).fetchall()
+    for job_id, date_applied, last_followup_date in unfrozen_rejected:
+        try:
+            frozen_applied = (date.today() - date.fromisoformat(date_applied)).days
+        except (ValueError, TypeError):
+            frozen_applied = None
+        frozen_followup = None
+        if last_followup_date:
+            try:
+                frozen_followup = (date.today() - date.fromisoformat(last_followup_date)).days
+            except ValueError:
+                frozen_followup = None
+        conn.execute(
+            "UPDATE jobs SET frozen_days_since_applied = ?, frozen_days_since_last_followup = ? WHERE id = ?",
+            (frozen_applied, frozen_followup, job_id),
+        )
+
     conn.commit()
     return conn
 

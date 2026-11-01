@@ -12,6 +12,9 @@ external services, no account required. All data stays on your machine.
 - Statuses: Saved, Applied, Interview, Offer, Rejected, Withdrawn
 - Filter by status and search by company/role
 - Add, edit, and delete entries from a table view
+- A small red/green square before the Company column marks whether a
+  row is Rejected, so rejected applications are easy to spot in the
+  "All" status view
 - Days Since Applied and Days Since Last Follow-Up are calculated
   automatically and shown as columns — nothing to type in for either.
   Setting a job's status to **Rejected** pauses both counters at
