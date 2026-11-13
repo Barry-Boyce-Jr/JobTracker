@@ -7,8 +7,8 @@ external services, no account required. All data stays on your machine.
 ## Features
 
 **Job Applications tab**
-- Track company, role, status, date applied, link to the posting, and
-  number of follow-ups sent
+- Track company, role, status, date applied, link to the posting, phone
+  number (optional, free text), and number of follow-ups sent
 - Statuses: Saved, Applied, Interview, Offer, Rejected, Withdrawn
 - Filter by status and search by company/role
 - Add, edit, and delete entries from a table view

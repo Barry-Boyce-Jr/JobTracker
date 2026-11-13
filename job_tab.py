@@ -39,7 +39,7 @@ class JobEditor(tk.Toplevel):
 
         job = job or {}
 
-        labels = ["Company", "Role", "Status", "Date Applied (YYYY-MM-DD)", "Link", "Follow-ups"]
+        labels = ["Company", "Role", "Status", "Date Applied (YYYY-MM-DD)", "Link", "Phone", "Follow-ups"]
 
         row = 0
         for label in labels:
@@ -69,6 +69,10 @@ class JobEditor(tk.Toplevel):
         tk.Entry(self, textvariable=self.link_var, width=35).grid(row=row, column=1, padx=8, pady=6)
         row += 1
 
+        self.phone_var = tk.StringVar(value=job.get("phone", ""))
+        tk.Entry(self, textvariable=self.phone_var, width=35).grid(row=row, column=1, padx=8, pady=6)
+        row += 1
+
         self.follow_ups_var = tk.StringVar(value=str(job.get("follow_ups", 0)))
         tk.Spinbox(self, from_=0, to=999, textvariable=self.follow_ups_var, width=33).grid(
             row=row, column=1, padx=8, pady=6
@@ -89,6 +93,7 @@ class JobEditor(tk.Toplevel):
         status = self.status_var.get().strip()
         date_applied = self.date_var.get().strip()
         link = self.link_var.get().strip()
+        phone = self.phone_var.get().strip()
 
         if not company or not role:
             messagebox.showerror("Missing info", "Company and Role are required.", parent=self)
@@ -114,6 +119,7 @@ class JobEditor(tk.Toplevel):
             "status": status,
             "date_applied": date_applied,
             "link": link,
+            "phone": phone,
             "follow_ups": follow_ups,
         }
         self.destroy()
@@ -163,6 +169,7 @@ class JobsTab(tk.Frame):
             "date_applied",
             "days_since_applied",
             "link",
+            "phone",
             "follow_ups",
             "days_since_last_followup",
         )
@@ -173,6 +180,7 @@ class JobsTab(tk.Frame):
             "date_applied": "Date Applied",
             "days_since_applied": "Days Since Applied",
             "link": "Link",
+            "phone": "Phone",
             "follow_ups": "Follow-ups",
             "days_since_last_followup": "Days Since Last Follow-Up",
         }
@@ -200,6 +208,7 @@ class JobsTab(tk.Frame):
 
         column_widths = {
             "link": 220,
+            "phone": 130,
             "follow_ups": 80,
             "days_since_applied": 130,
             "days_since_last_followup": 160,
@@ -282,7 +291,7 @@ class JobsTab(tk.Frame):
             self.tree.delete(item)
 
         query = (
-            "SELECT id, company, role, status, date_applied, link, follow_ups, last_followup_date, "
+            "SELECT id, company, role, status, date_applied, link, phone, follow_ups, last_followup_date, "
             "frozen_days_since_applied, frozen_days_since_last_followup FROM jobs WHERE 1=1"
         )
         params = []
@@ -309,6 +318,7 @@ class JobsTab(tk.Frame):
                 status,
                 date_applied,
                 link,
+                phone,
                 follow_ups,
                 last_followup_date,
                 frozen_days_since_applied,
@@ -349,6 +359,7 @@ class JobsTab(tk.Frame):
                     date_applied,
                     days_since_applied,
                     link or "",
+                    phone or "",
                     follow_ups,
                     days_since_last_followup,
                 ),
@@ -382,6 +393,7 @@ class JobsTab(tk.Frame):
             "status": dialog.result["status"],
             "date_applied": dialog.result["date_applied"],
             "link": dialog.result["link"],
+            "phone": dialog.result["phone"],
             "follow_ups": dialog.result["follow_ups"],
             "last_followup_date": date.today().isoformat() if dialog.result["follow_ups"] > 0 else None,
         }
@@ -403,7 +415,8 @@ class JobsTab(tk.Frame):
             return
 
         row = self.conn.execute(
-            "SELECT company, role, status, date_applied, link, follow_ups, last_followup_date FROM jobs WHERE id = ?",
+            "SELECT company, role, status, date_applied, link, follow_ups, last_followup_date, phone "
+            "FROM jobs WHERE id = ?",
             (job_id,),
         ).fetchone()
         job = {
@@ -413,6 +426,7 @@ class JobsTab(tk.Frame):
             "date_applied": row[3],
             "link": row[4] or "",
             "follow_ups": row[5],
+            "phone": row[7] or "",
         }
         old_last_followup_date = row[6]
 
@@ -427,6 +441,7 @@ class JobsTab(tk.Frame):
             "status": dialog.result["status"],
             "date_applied": dialog.result["date_applied"],
             "link": dialog.result["link"],
+            "phone": dialog.result["phone"],
             "follow_ups": dialog.result["follow_ups"],
         }
 

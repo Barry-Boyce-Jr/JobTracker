@@ -28,6 +28,7 @@ def get_connection():
             status TEXT NOT NULL,
             date_applied TEXT NOT NULL,
             link TEXT,
+            phone TEXT,
             follow_ups INTEGER NOT NULL DEFAULT 0,
             last_followup_date TEXT,
             frozen_days_since_applied INTEGER,
@@ -36,6 +37,8 @@ def get_connection():
         """
     )
     existing_columns = {row[1] for row in conn.execute("PRAGMA table_info(jobs)")}
+    if "phone" not in existing_columns:
+        conn.execute("ALTER TABLE jobs ADD COLUMN phone TEXT")
     if "follow_ups" not in existing_columns:
         conn.execute("ALTER TABLE jobs ADD COLUMN follow_ups INTEGER NOT NULL DEFAULT 0")
     if "last_followup_date" not in existing_columns:
